@@ -115,7 +115,7 @@ def ringkasan():
                             hovertemplate="%{y:,}")
         fig.update_layout(hovermode="x unified")
         fig.update_xaxes(type="category", tickangle=-90)
-        st.plotly_chart(tata(fig, 520), width="stretch")
+        st.plotly_chart(tata(fig, 520), width="stretch", config={"displayModeBar": False})
     with b:
         judul_visual("Impor vs Ekspor per Pelabuhan (ton)")
         g = f.groupby("portname")[["import", "export"]].sum().sort_values("import")
@@ -123,13 +123,13 @@ def ringkasan():
         fig.add_bar(y=g.index, x=g["export"], name="Total Ekspor (ton)", orientation="h", marker_color="#1AAB9B", hovertemplate="%{x:,.0f} ton")
         fig.add_bar(y=g.index, x=g["import"], name="Total Impor (ton)", orientation="h", marker_color="#118DFF", hovertemplate="%{x:,.0f} ton")
         fig.update_layout(barmode="group", legend_traceorder="reversed")
-        st.plotly_chart(tata(fig, 230), width="stretch")
+        st.plotly_chart(tata(fig, 230), width="stretch", config={"displayModeBar": False})
         judul_visual("Komposisi Kunjungan Kapal per Jenis")
         s = jk.groupby("jenis")["kunjungan"].sum().reindex(list(JENIS.values()))
         fig = go.Figure(go.Pie(labels=[JENIS_ID[j] for j in s.index], values=s.values, hole=0.6, sort=False,
                                marker_colors=[WARNA_JENIS[j] for j in s.index], texttemplate="%{value:.3s} (%{percent:.2%})", textposition="outside",
                                hovertemplate="%{label}: %{value:,} kunjungan (%{percent:.1%})<extra></extra>"))
-        st.plotly_chart(tata(fig, 270), width="stretch")
+        st.plotly_chart(tata(fig, 270), width="stretch", config={"displayModeBar": False})
 
 
 # ---------------------------------------------------------------- Halaman 2
@@ -162,7 +162,7 @@ def perbandingan():
             d = g[g["portname"] == p]
             fig.add_bar(x=d["year"].astype(str), y=d["portcalls"], name=p, marker_color=WARNA_PEL[p], hovertemplate=p + ": %{y:,}<extra></extra>")
         fig.update_layout(barmode="group")
-        st.plotly_chart(tata(fig, 300), width="stretch")
+        st.plotly_chart(tata(fig, 300), width="stretch", config={"displayModeBar": False})
 
     c, d, e = st.columns([1.1, 1.1, 1.2])
     with c:
@@ -177,7 +177,7 @@ def perbandingan():
         fig.add_annotation(text=singkat(s.sum()), showarrow=False, font=dict(size=24))
         fig = tata(fig, 300, legenda=False)
         fig.update_layout(margin=dict(l=70, r=70, t=30, b=30))
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         st.pills("Filter dari donat", PELABUHAN, key="p_donat", label_visibility="collapsed")
     with d:
         judul_visual("Selisih Estimasi Ekspor - Impor per Pelabuhan (ton)", "Negatif berarti impor lebih besar dari ekspor")
@@ -186,7 +186,7 @@ def perbandingan():
         g = g.sort_values("selisih", ascending=False)
         fig = go.Figure(go.Bar(y=g.index, x=g["selisih"], orientation="h", marker_color="#118DFF",
                                text=[singkat(v) for v in g["selisih"]], textposition="auto", cliponaxis=False, hovertemplate="%{x:,.0f} ton<extra></extra>"))
-        st.plotly_chart(tata(fig, 330, legenda=False), width="stretch")
+        st.plotly_chart(tata(fig, 330, legenda=False), width="stretch", config={"displayModeBar": False})
     with e:
         judul_visual("Indikator Perbandingan Pelabuhan")
         total_semua = f["portcalls"].sum()
@@ -217,7 +217,7 @@ def pola_waktu():
         fig.add_scatter(x=indeks.index, y=indeks.values, name="Indeks Musiman", yaxis="y2", mode="lines", line=dict(color="#F2B134", width=2.5, shape="spline"),
                         hovertemplate="Indeks %{y:.2f}<extra></extra>")
         fig.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False), xaxis=dict(dtick=1))
-        st.plotly_chart(tata(fig, 330), width="stretch")
+        st.plotly_chart(tata(fig, 330), width="stretch", config={"displayModeBar": False})
     with b:
         judul_visual("Kunjungan per Jenis Kapal per Tahun")
         g = jk.groupby(["year", "jenis"])["kunjungan"].sum().reset_index()
@@ -226,7 +226,7 @@ def pola_waktu():
             d = g[g["jenis"] == j]
             fig.add_bar(x=d["year"].astype(str), y=d["kunjungan"], name=j, marker_color=WARNA_JENIS[j], hovertemplate=j + ": %{y:,}<extra></extra>")
         fig.update_layout(barmode="stack", legend_traceorder="normal")
-        st.plotly_chart(tata(fig, 330), width="stretch")
+        st.plotly_chart(tata(fig, 330), width="stretch", config={"displayModeBar": False})
 
     c, d, e = st.columns([1.2, 1.3, 0.8])
     with c:
@@ -236,7 +236,7 @@ def pola_waktu():
         fig.add_bar(y=g.index, x=g["ekspor"], name="Ekspor (ton)", orientation="h", marker_color="#1AAB9B", hovertemplate="%{x:,.0f} ton")
         fig.add_bar(y=g.index, x=g["impor"], name="Impor (ton)", orientation="h", marker_color="#118DFF", hovertemplate="%{x:,.0f} ton")
         fig.update_layout(barmode="group", legend_traceorder="reversed")
-        st.plotly_chart(tata(fig, 330), width="stretch")
+        st.plotly_chart(tata(fig, 330), width="stretch", config={"displayModeBar": False})
     with d:
         judul_visual("Komposisi Jenis Kapal per Pelabuhan (% kunjungan)")
         p = jk.pivot_table(index="portname", columns="jenis", values="kunjungan", aggfunc="sum")[list(JENIS.values())]
