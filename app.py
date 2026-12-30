@@ -249,10 +249,10 @@ def pola_waktu():
         leb, normal = f[f["sekitar_lebaran"]]["portcalls"].mean(), f[~f["sekitar_lebaran"]]["portcalls"].mean()
         dampak = f"{(leb - normal) / normal:.1%}" if pd.notna(leb) and normal else "-"
         st.markdown("**Dampak Periode Lebaran terhadap Kunjungan**")
-        kartu("Dampak Lebaran %", dampak)
+        kartu("Perubahan", dampak)
         st.caption("Rata-rata kapal per hari pada ±7 hari dari Idul Fitri dibanding hari biasa.")
         st.markdown("**Kunjungan pada Akhir Pekan**")
-        kartu("Kunjungan Akhir Pekan", singkat(f[f["akhir_pekan"]]["portcalls"].sum()))
+        kartu("Kunjungan", singkat(f[f["akhir_pekan"]]["portcalls"].sum()))
 
 
 st.markdown("### Dashboard Aktivitas Pelabuhan Indonesia 2021–2025")
