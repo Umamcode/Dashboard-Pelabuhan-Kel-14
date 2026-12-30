@@ -12,10 +12,10 @@ import streamlit as st
 st.set_page_config(page_title="Dashboard Pelabuhan Indonesia 2021-2025", layout="wide")
 
 DATA = Path(__file__).parent / "data"
-WARNA_PEL = {"Belawan": "#118DFF", "Makassar": "#12239E", "Surabaya": "#E66C37", "Tanjung Priok": "#6B007B"}
+WARNA_PEL = {"Belawan": "#118DFF", "Makassar": "#1AAB9B", "Surabaya": "#E66C37", "Tanjung Priok": "#8E44AD"}
 JENIS = {"container": "Container", "dry_bulk": "Dry Bulk", "general_cargo": "General Cargo", "roro": "RoRo", "tanker": "Tanker"}
 JENIS_ID = {"Container": "Kontainer", "Dry Bulk": "Curah Kering", "General Cargo": "Kargo Umum", "RoRo": "RoRo", "Tanker": "Tanker"}
-WARNA_JENIS = {"Container": "#118DFF", "Dry Bulk": "#12239E", "General Cargo": "#E66C37", "RoRo": "#6B007B", "Tanker": "#E044A7"}
+WARNA_JENIS = {"Container": "#118DFF", "Dry Bulk": "#1AAB9B", "General Cargo": "#E66C37", "RoRo": "#8E44AD", "Tanker": "#E044A7"}
 WILAYAH = {"Belawan": "Barat", "Tanjung Priok": "Tengah", "Surabaya": "Tengah", "Makassar": "Timur"}
 LEBARAN = pd.to_datetime(["2021-05-13", "2022-05-02", "2023-04-22", "2024-04-10", "2025-03-31"])
 PELABUHAN = list(WARNA_PEL)
@@ -53,26 +53,24 @@ def singkat(v):
 
 
 def kartu(judul, nilai):
-    st.markdown(
-        f"""<div style="border:1px solid #e5e5e5;border-radius:6px;padding:14px 16px;background:white">
-        <div style="font-size:13px;color:#555">{judul}</div>
-        <div style="font-size:30px;font-weight:600;color:#252423">{nilai}</div></div>""",
-        unsafe_allow_html=True,
-    )
+    with st.container(border=True):
+        st.metric(judul, nilai)
 
 
 def tata(fig, tinggi=360, legenda=True):
     fig.update_layout(
-        height=tinggi, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white", paper_bgcolor="white",
-        showlegend=legenda, legend=dict(orientation="h", y=-0.15, x=0), font=dict(family="Segoe UI, Arial", size=12),
+        height=tinggi, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+        showlegend=legenda, legend=dict(orientation="h", y=-0.15, x=0), font=dict(size=13),
     )
-    fig.update_xaxes(gridcolor="#eee")
-    fig.update_yaxes(gridcolor="#eee")
+    fig.update_xaxes(gridcolor="rgba(128,128,128,0.25)")
+    fig.update_yaxes(gridcolor="rgba(128,128,128,0.25)")
     return fig
 
 
 def judul_visual(teks, sub=None):
-    st.markdown(f"**{teks}**" + (f"<br><span style='font-size:12px;color:#666'>{sub}</span>" if sub else ""), unsafe_allow_html=True)
+    st.markdown(f"**{teks}**")
+    if sub:
+        st.caption(sub)
 
 
 def pilih_tahun(kunci):
@@ -122,7 +120,7 @@ def ringkasan():
         judul_visual("Impor vs Ekspor per Pelabuhan (ton)")
         g = f.groupby("portname")[["import", "export"]].sum().sort_values("import")
         fig = go.Figure()
-        fig.add_bar(y=g.index, x=g["export"], name="Total Ekspor (ton)", orientation="h", marker_color="#12239E", hovertemplate="%{x:,.0f} ton")
+        fig.add_bar(y=g.index, x=g["export"], name="Total Ekspor (ton)", orientation="h", marker_color="#1AAB9B", hovertemplate="%{x:,.0f} ton")
         fig.add_bar(y=g.index, x=g["import"], name="Total Impor (ton)", orientation="h", marker_color="#118DFF", hovertemplate="%{x:,.0f} ton")
         fig.update_layout(barmode="group", legend_traceorder="reversed")
         st.plotly_chart(tata(fig, 230), width="stretch")
@@ -175,7 +173,7 @@ def perbandingan():
                                opacity=1, texttemplate="%{label}<br>%{percent:.2%}", textposition="outside",
                                hovertemplate="%{label}: %{value:,} kunjungan<extra></extra>"))
         if pilih:
-            fig.update_traces(marker=dict(colors=[WARNA_PEL[p] if p == pilih else "#d9d9d9" for p in s.index]))
+            fig.update_traces(marker=dict(colors=[WARNA_PEL[p] if p == pilih else "rgba(150,150,150,0.35)" for p in s.index]))
         fig.add_annotation(text=singkat(s.sum()), showarrow=False, font=dict(size=24))
         fig = tata(fig, 300, legenda=False)
         fig.update_layout(margin=dict(l=70, r=70, t=30, b=30))
@@ -216,7 +214,7 @@ def pola_waktu():
         indeks = m / m.mean() * 100
         fig = go.Figure()
         fig.add_bar(x=m.index, y=m.values, name="Total Kunjungan", marker_color="#118DFF", hovertemplate="Bulan %{x}: %{y:,} kunjungan<extra></extra>")
-        fig.add_scatter(x=indeks.index, y=indeks.values, name="Indeks Musiman", yaxis="y2", mode="lines", line=dict(color="#12239E", width=2.5, shape="spline"),
+        fig.add_scatter(x=indeks.index, y=indeks.values, name="Indeks Musiman", yaxis="y2", mode="lines", line=dict(color="#F2B134", width=2.5, shape="spline"),
                         hovertemplate="Indeks %{y:.2f}<extra></extra>")
         fig.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False), xaxis=dict(dtick=1))
         st.plotly_chart(tata(fig, 330), width="stretch")
@@ -235,7 +233,7 @@ def pola_waktu():
         judul_visual("Estimasi Impor dan Ekspor per Jenis Kapal (ton)")
         g = jk.groupby("jenis")[["impor", "ekspor"]].sum().sort_values("impor")
         fig = go.Figure()
-        fig.add_bar(y=g.index, x=g["ekspor"], name="Ekspor (ton)", orientation="h", marker_color="#12239E", hovertemplate="%{x:,.0f} ton")
+        fig.add_bar(y=g.index, x=g["ekspor"], name="Ekspor (ton)", orientation="h", marker_color="#1AAB9B", hovertemplate="%{x:,.0f} ton")
         fig.add_bar(y=g.index, x=g["impor"], name="Impor (ton)", orientation="h", marker_color="#118DFF", hovertemplate="%{x:,.0f} ton")
         fig.update_layout(barmode="group", legend_traceorder="reversed")
         st.plotly_chart(tata(fig, 330), width="stretch")
@@ -257,11 +255,8 @@ def pola_waktu():
         kartu("Kunjungan Akhir Pekan", singkat(f[f["akhir_pekan"]]["portcalls"].sum()))
 
 
-st.markdown(
-    "<h3 style='margin-bottom:0'>Dashboard Aktivitas Pelabuhan Indonesia 2021–2025</h3>"
-    "<span style='color:#666'>Tanjung Priok, Surabaya, Belawan, Makassar · Sumber data: IMF PortWatch · Kelompok 14</span>",
-    unsafe_allow_html=True,
-)
+st.markdown("### Dashboard Aktivitas Pelabuhan Indonesia 2021–2025")
+st.caption("Tanjung Priok, Surabaya, Belawan, Makassar · Sumber data: IMF PortWatch · Kelompok 14")
 halaman = st.navigation(
     [st.Page(ringkasan, title="Ringkasan", url_path="ringkasan", default=True),
      st.Page(perbandingan, title="Perbandingan Pelabuhan", url_path="perbandingan"),
