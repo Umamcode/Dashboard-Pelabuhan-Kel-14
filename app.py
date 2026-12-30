@@ -99,10 +99,10 @@ def ringkasan():
     jk = jenis_kapal[jenis_kapal["date"].dt.strftime("%Y-%m").between(dari, sampai) & jenis_kapal["portname"].isin(dipilih)]
     with kiri:
         k = st.columns(4)
-        with k[0]: kartu("Total Kunjungan", singkat(f["portcalls"].sum()))
-        with k[1]: kartu("Total Impor (ton)", singkat(f["import"].sum()))
-        with k[2]: kartu("Total Ekspor (ton)", singkat(f["export"].sum()))
-        with k[3]: kartu("Rata-rata Kapal per Hari", f"{f['portcalls'].mean():.2f}" if len(f) else "-")
+        with k[0]: kartu("Kunjungan", singkat(f["portcalls"].sum()))
+        with k[1]: kartu("Impor (ton)", singkat(f["import"].sum()))
+        with k[2]: kartu("Ekspor (ton)", singkat(f["export"].sum()))
+        with k[3]: kartu("Kapal/Hari", f"{f['portcalls'].mean():.2f}" if len(f) else "-")
 
     a, b = st.columns([3, 2])
     with a:
